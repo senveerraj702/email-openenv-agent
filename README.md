@@ -1,6 +1,6 @@
 ---
 title: Email OpenEnv Agent
-emoji: ??
+emoji: rocket
 colorFrom: blue
 colorTo: green
 sdk: docker
