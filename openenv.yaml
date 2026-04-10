@@ -1,0 +1,11 @@
+name: email-triage-env
+description: Real-world email triage and response simulation
+version: 1.0
+
+observation_space:
+  type: string
+
+action_space:
+  type: string
+
+reward_range: [0.0, 1.0]
