@@ -1,4 +1,5 @@
 import os
+import gradio as gr
 from env import EmailEnv
 from models import Action
 from openai import OpenAI
@@ -29,12 +30,13 @@ def fallback_agent(email):
     else:
         return "important"
 
-for task_name in ["easy", "medium", "hard"]:
-    env = EmailEnv(task_name)
-    print(f"[START] task={task_name} env=email-agent model={MODEL_NAME}")
+def run_agent(difficulty):
+    env = EmailEnv(difficulty)
+    print(f"[START] task={difficulty} env=email-agent model={MODEL_NAME}")
     obs = env.reset()
     step = 0
     rewards = []
+    logs = []
 
     while True:
         label, error = call_llm(obs.email)
@@ -44,7 +46,9 @@ for task_name in ["easy", "medium", "hard"]:
         action = Action(label=label, response="auto-response")
         obs, reward, done, _ = env.step(action)
         rewards.append(reward.score)
-        print(f"[STEP] step={step} action={label} reward={reward.score:.2f} done={str(done).lower()} error={error if error else 'null'}")
+        log = f"[STEP] step={step} action={label} reward={reward.score:.2f} done={str(done).lower()} error={error if error else 'null'}"
+        print(log)
+        logs.append(log)
         step += 1
         if done:
             break
@@ -52,4 +56,19 @@ for task_name in ["easy", "medium", "hard"]:
     score = sum(rewards) / len(rewards) if rewards else 0.0
     rewards_str = ",".join([f"{r:.2f}" for r in rewards])
     success = score > 0.5
-    print(f"[END] success={str(success).lower()} steps={step} score={score:.2f} rewards={rewards_str}")
+    end_log = f"[END] success={str(success).lower()} steps={step} score={score:.2f} rewards={rewards_str}"
+    print(end_log)
+    logs.append(end_log)
+    return "\n".join(logs)
+
+for task_name in ["easy", "medium", "hard"]:
+    run_agent(task_name)
+
+with gr.Blocks() as demo:
+    gr.Markdown("# Email Triage Agent")
+    difficulty = gr.Dropdown(["easy", "medium", "hard"], value="easy", label="Difficulty")
+    run_btn = gr.Button("Run Agent")
+    output = gr.Textbox(label="Logs", lines=15)
+    run_btn.click(run_agent, inputs=difficulty, outputs=output)
+
+demo.launch(server_name="0.0.0.0", server_port=7860)
