@@ -1,0 +1,9 @@
+[project]
+name = "email-openenv-agent"
+version = "1.0.0"
+description = "Email triage OpenEnv environment"
+requires-python = ">=3.10"
+
+[tool.openenv]
+env_id = "email-openenv-agent"
+entry_point = "inference:app"
