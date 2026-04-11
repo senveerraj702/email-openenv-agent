@@ -4,7 +4,7 @@ from models import Action
 from openai import OpenAI
 
 API_BASE_URL = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
-MODEL_NAME = os.getenv("MODEL_NAME", "deepseek-ai/DeepSeek-V3-0324:together")
+MODEL_NAME = os.getenv("MODEL_NAME", "meta-llama/Llama-3.1-8B-Instruct:cerebras")
 HF_TOKEN = os.getenv("HF_TOKEN")
 
 client = OpenAI(base_url=API_BASE_URL, api_key=HF_TOKEN)
@@ -13,7 +13,7 @@ def call_llm(email):
     try:
         response = client.chat.completions.create(
             model=MODEL_NAME,
-            messages=[{"role": "user", "content": f"Classify this email into spam, important, or urgent: {email}"}],
+            messages=[{"role": "user", "content": f"Classify this email into exactly one word - spam, important, or urgent. Reply with only one word: {email}"}],
             max_tokens=10
         )
         return response.choices[0].message.content.strip().lower(), None
