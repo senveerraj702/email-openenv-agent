@@ -3,7 +3,17 @@ name = "email-openenv-agent"
 version = "1.0.0"
 description = "Email triage OpenEnv environment"
 requires-python = ">=3.10"
+dependencies = [
+    "openenv-core>=0.2.0",
+    "openai",
+    "pydantic",
+    "fastapi",
+    "uvicorn",
+]
 
-[tool.openenv]
-env_id = "email-openenv-agent"
-entry_point = "inference:app"
+[project.scripts]
+server = "server.app:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
